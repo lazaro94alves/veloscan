@@ -10,12 +10,15 @@ dependencies:
   flutter:
     sdk: flutter
   image_picker: ^1.1.2
-  image_cropper: ^8.0.2
+  image_cropper: 8.0.2
   pdf: ^3.11.1
   path_provider: ^2.1.4
   share_plus: ^10.0.2
   google_mobile_ads: ^5.2.0
   http: ^1.2.2
+
+dependency_overrides:
+  image_cropper_platform_interface: 7.0.0
 
 dev_dependencies:
   flutter_test:
