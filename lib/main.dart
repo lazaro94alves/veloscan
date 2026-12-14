@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -47,6 +46,44 @@ Future<bool> hasActiveInternet() async {
     return false;
   }
 }
+
+BoxDecoration soft3DCard({double radius = 28, Color color = Colors.white}) {
+  return BoxDecoration(
+    color: color,
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(color: Colors.white, width: 2),
+    boxShadow: [
+      BoxShadow(color: const Color(0xFF1E3A8A).withValues(alpha: 0.09), blurRadius: 24, offset: const Offset(0, 12)),
+      BoxShadow(color: Colors.white.withValues(alpha: 0.9), blurRadius: 8, offset: const Offset(0, -3)),
+    ],
+  );
+}
+
+Widget soft3DButton({required String label, required IconData icon, required List<Color> colors, required VoidCallback? onTap}) {
+  return GestureDetector(
+    onTap: onTap,
+    child: Container(
+      width: double.infinity,
+      height: 58,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 1.5),
+        boxShadow: [
+          BoxShadow(color: colors.last.withValues(alpha: 0.38), blurRadius: 16, offset: const Offset(0, 8)),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: Colors.white, size: 24),
+          const SizedBox(width: 10),
+          Text(label, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
+        ],
+      ),
+    ),
+  );
+}
 class S {
   static String t(String key) {
     const data = {
@@ -54,16 +91,19 @@ class S {
         'subtitle': 'Scanner Rápido de Documentos & Fotos em PDF',
         'start': 'COMEÇAR AGORA',
         'creator': 'Criado por Lázaro Alves',
-        'version': 'VeloScan 2D Pro • Versão 1.0',
+        'version': 'VeloScan 3D Pro • Versão 1.0',
         'no_net': 'Conecte-se à internet para usar o VeloScan.',
         'choose_title': 'Escolha a Origem',
         'choose_sub': 'Digitalize com a câmera ou importe fotos da galeria',
         'open_cam': 'ABRIR CÂMERA',
+        'open_cam_sub': 'Resolução Máxima Nativa',
         'open_gal': 'BUSCAR NA GALERIA',
+        'open_gal_sub': 'Múltiplas fotos',
         'review_title': 'Revisar Documento',
         'discard': 'DESCARTAR',
         'use_btn': 'USAR',
         'building': 'Gerando PDF em Alta Definição...',
+        'loading_ad': 'Carregando vídeo...',
         'ad_wait': 'Assista ao vídeo completo para continuar.',
         'ready_title': 'PDF Pronto!',
         'ready_sub': 'Documento PDF gerado com sucesso',
@@ -79,16 +119,19 @@ class S {
         'subtitle': 'Fast Document & Photo to PDF Scanner',
         'start': 'START NOW',
         'creator': 'Created by Lázaro Alves',
-        'version': 'VeloScan 2D Pro • Version 1.0',
+        'version': 'VeloScan 3D Pro • Version 1.0',
         'no_net': 'Connect to the internet to use VeloScan.',
         'choose_title': 'Choose Source',
         'choose_sub': 'Scan with camera or import photos from gallery',
         'open_cam': 'OPEN CAMERA',
+        'open_cam_sub': 'Maximum Native Resolution',
         'open_gal': 'PICK FROM GALLERY',
+        'open_gal_sub': 'Multiple photos',
         'review_title': 'Review Document',
         'discard': 'DISCARD',
         'use_btn': 'USE',
         'building': 'Creating High-Definition PDF...',
+        'loading_ad': 'Loading video...',
         'ad_wait': 'Watch the full video to continue.',
         'ready_title': 'PDF Ready!',
         'ready_sub': 'PDF document created successfully',
@@ -104,16 +147,19 @@ class S {
         'subtitle': 'Escáner Rápido de Documentos y Fotos a PDF',
         'start': 'EMPEZAR AHORA',
         'creator': 'Creado por Lázaro Alves',
-        'version': 'VeloScan 2D Pro • Versión 1.0',
+        'version': 'VeloScan 3D Pro • Versión 1.0',
         'no_net': 'Conéctate a internet para usar VeloScan.',
         'choose_title': 'Elige el Origen',
         'choose_sub': 'Escanea con la cámara o importa fotos de galería',
         'open_cam': 'ABRIR CÁMARA',
+        'open_cam_sub': 'Resolución Máxima Nativa',
         'open_gal': 'BUSCAR EN GALERÍA',
+        'open_gal_sub': 'Múltiples fotos',
         'review_title': 'Revisar Documento',
         'discard': 'DESCARTAR',
         'use_btn': 'USAR',
         'building': 'Generando PDF en Alta Definición...',
+        'loading_ad': 'Cargando video...',
         'ad_wait': 'Mira el video completo para continuar.',
         'ready_title': '¡PDF Listo!',
         'ready_sub': 'Documento PDF creado con éxito',
@@ -139,13 +185,14 @@ class VeloScanApp extends StatelessWidget {
       title: 'VeloScan',
       theme: ThemeData(
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF1F5FB),
+        scaffoldBackgroundColor: const Color(0xFFEEF4FC),
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1E60F2)),
       ),
       home: const WelcomeScreen(),
     );
   }
 }
+
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -167,82 +214,79 @@ class WelcomeScreen extends StatelessWidget {
       valueListenable: appLang,
       builder: (_, __, ___) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF1F5FB),
-          body: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SizedBox(height: 4),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                      boxShadow: [BoxShadow(color: const Color(0xFF0F172A).withValues(alpha: 0.05), blurRadius: 20, offset: const Offset(0, 8))],
-                    ),
-                    child: Column(
-                      children: [
-                        Container(
-                          width: 132,
-                          height: 132,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(32),
-                            boxShadow: [BoxShadow(color: const Color(0xFF1E60F2).withValues(alpha: 0.25), blurRadius: 22, offset: const Offset(0, 10))],
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(32),
-                            child: Image.asset('assets/logo.png', fit: BoxFit.cover),
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        const Text('VeloScan', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: Color(0xFF0F172A), letterSpacing: 0.6)),
-                        const SizedBox(height: 6),
-                        Text(S.t('subtitle'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14.5, color: Color(0xFF475569), height: 1.35)),
-                      ],
-                    ),
+          backgroundColor: const Color(0xFFEEF4FC),
+          body: Stack(
+            children: [
+              Container(
+                height: 250,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF0D254C), Color(0xFF1E60F2), Color(0xFF60A5FA)],
                   ),
-                  Container(
-                    padding: const EdgeInsets.all(5),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [_langBtn('pt', 'Português'), _langBtn('en', 'English'), _langBtn('es', 'Español')],
-                    ),
-                  ),
-                  Column(
+                  borderRadius: BorderRadius.vertical(bottom: Radius.elliptical(260, 70)),
+                ),
+              ),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      SizedBox(
+                      const SizedBox(height: 16),
+                      Container(
                         width: double.infinity,
-                        height: 58,
-                        child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1E60F2),
-                            foregroundColor: Colors.white,
-                            elevation: 4,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                          ),
-                          onPressed: () => _onStart(context),
-                          icon: const Icon(Icons.document_scanner_rounded, size: 24, color: Colors.white),
-                          label: Text(S.t('start'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 0.6)),
+                        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
+                        decoration: soft3DCard(radius: 30),
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 134,
+                              height: 134,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(34),
+                                boxShadow: [BoxShadow(color: const Color(0xFF1E60F2).withValues(alpha: 0.32), blurRadius: 24, offset: const Offset(0, 12))],
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(34),
+                                child: Image.asset('assets/logo.png', fit: BoxFit.cover),
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            const Text('VeloScan', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: Color(0xFF0F172A), letterSpacing: 0.6)),
+                            const SizedBox(height: 6),
+                            Text(S.t('subtitle'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14.5, color: Color(0xFF475569), height: 1.35)),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 14),
-                      Text(S.t('version'), style: const TextStyle(fontSize: 11.5, color: Color(0xFF94A3B8))),
-                      const SizedBox(height: 2),
-                      Text(S.t('creator'), style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B), fontWeight: FontWeight.w500)),
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: soft3DCard(radius: 30),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [_langBtn('pt', 'Português'), _langBtn('en', 'English'), _langBtn('es', 'Español')],
+                        ),
+                      ),
+                      Column(
+                        children: [
+                          soft3DButton(
+                            label: S.t('start'),
+                            icon: Icons.document_scanner_rounded,
+                            colors: const [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
+                            onTap: () => _onStart(context),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(S.t('version'), style: const TextStyle(fontSize: 11.5, color: Color(0xFF94A3B8))),
+                          const SizedBox(height: 2),
+                          Text(S.t('creator'), style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B), fontWeight: FontWeight.w500)),
+                        ],
+                      ),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         );
       },
@@ -255,7 +299,10 @@ class WelcomeScreen extends StatelessWidget {
       onTap: () => appLang.value = code,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
-        decoration: BoxDecoration(color: active ? const Color(0xFF1E60F2) : Colors.transparent, borderRadius: BorderRadius.circular(24)),
+        decoration: BoxDecoration(
+          gradient: active ? const LinearGradient(colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8)]) : null,
+          borderRadius: BorderRadius.circular(24),
+        ),
         child: Text(label, style: TextStyle(color: active ? Colors.white : const Color(0xFF475569), fontWeight: FontWeight.bold, fontSize: 13)),
       ),
     );
@@ -269,30 +316,19 @@ class SourceSelectScreen extends StatefulWidget {
 }
 
 class _SourceSelectScreenState extends State<SourceSelectScreen> {
-  Future<void> _openScannerCamera() async {
+  Future<void> _openNativeCamera() async {
     if (!await hasActiveInternet()) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.t('no_net')), backgroundColor: const Color(0xFFEF4444)));
       return;
     }
-    try {
-      final scanner = DocumentScanner(
-        options: DocumentScannerOptions(
-          documentFormat: DocumentFormat.jpeg,
-          mode: ScannerMode.full,
-          isGalleryImport: false,
-          pageLimit: 20,
-        ),
-      );
-      final result = await scanner.scanDocument();
-      await scanner.close();
-      if (result.images.isEmpty || !mounted) return;
-      final rePick = await Navigator.push<bool>(
-        context,
-        MaterialPageRoute(builder: (_) => ReviewScreen(imagePaths: result.images, fromCamera: true)),
-      );
-      if (rePick == true && mounted) _openScannerCamera();
-    } catch (_) {}
+    final photo = await ImagePicker().pickImage(source: ImageSource.camera);
+    if (photo == null || !mounted) return;
+    final rePick = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => ReviewScreen(imagePaths: [photo.path], fromCamera: true)),
+    );
+    if (rePick == true && mounted) _openNativeCamera();
   }
 
   Future<void> _pickFromGallery() async {
@@ -301,7 +337,7 @@ class _SourceSelectScreenState extends State<SourceSelectScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.t('no_net')), backgroundColor: const Color(0xFFEF4444)));
       return;
     }
-    final picked = await ImagePicker().pickMultiImage(imageQuality: 96);
+    final picked = await ImagePicker().pickMultiImage();
     if (picked.isEmpty || !mounted) return;
     final paths = picked.map((e) => e.path).toList();
     final rePick = await Navigator.push<bool>(
@@ -314,33 +350,35 @@ class _SourceSelectScreenState extends State<SourceSelectScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F5FB),
+      backgroundColor: const Color(0xFFEEF4FC),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         foregroundColor: const Color(0xFF0F172A),
-        title: const Text('VeloScan', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text('VeloScan', style: TextStyle(fontWeight: FontWeight.w900)),
       ),
       body: Padding(
         padding: const EdgeInsets.all(22),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(S.t('choose_title'), style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
+            Text(S.t('choose_title'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
             const SizedBox(height: 6),
-            Text(S.t('choose_sub'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Color(0xFF64748B))),
-            const SizedBox(height: 28),
-            _sourceCard2D(
+            Text(S.t('choose_sub'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14.5, color: Color(0xFF64748B))),
+            const SizedBox(height: 30),
+            _sourceCard3D(
               title: S.t('open_cam'),
+              subtitle: S.t('open_cam_sub'),
               icon: Icons.camera_alt_rounded,
-              color: const Color(0xFF1E60F2),
-              onTap: _openScannerCamera,
+              colors: const [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
+              onTap: _openNativeCamera,
             ),
-            const SizedBox(height: 16),
-            _sourceCard2D(
+            const SizedBox(height: 18),
+            _sourceCard3D(
               title: S.t('open_gal'),
+              subtitle: S.t('open_gal_sub'),
               icon: Icons.photo_library_rounded,
-              color: const Color(0xFF00C853),
+              colors: const [Color(0xFF22C55E), Color(0xFF15803D)],
               onTap: _pickFromGallery,
             ),
           ],
@@ -349,29 +387,41 @@ class _SourceSelectScreenState extends State<SourceSelectScreen> {
     );
   }
 
-  Widget _sourceCard2D({required String title, required IconData icon, required Color color, required VoidCallback onTap}) {
+  Widget _sourceCard3D({required String title, required String subtitle, required IconData icon, required List<Color> colors, required VoidCallback onTap}) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(26),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: color.withValues(alpha: 0.35), width: 1.8),
-          boxShadow: [BoxShadow(color: color.withValues(alpha: 0.08), blurRadius: 16, offset: const Offset(0, 6))],
-        ),
+        padding: const EdgeInsets.all(20),
+        decoration: soft3DCard(radius: 26),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16)),
-              child: Icon(icon, color: Colors.white, size: 28),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [BoxShadow(color: colors.last.withValues(alpha: 0.35), blurRadius: 12, offset: const Offset(0, 6))],
+              ),
+              child: Icon(icon, color: Colors.white, size: 30),
             ),
             const SizedBox(width: 16),
-            Expanded(child: Text(title, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)))),
-            Icon(Icons.arrow_forward_ios_rounded, color: color, size: 18),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
+                  const SizedBox(height: 4),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(color: colors.first.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+                    child: Text(subtitle, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: colors.last)),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_forward_ios_rounded, color: colors.last, size: 18),
           ],
         ),
       ),
@@ -389,6 +439,7 @@ class ReviewScreen extends StatefulWidget {
 
 class _ReviewScreenState extends State<ReviewScreen> {
   bool _isBuilding = false;
+  bool _isWaitingAd = false;
   RewardedAd? _rewardedAd;
   final String _rewardedId = 'ca-app-pub-3940256099942544/5224354917';
 
@@ -416,7 +467,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
         pdf.addPage(
           pw.Page(
             pageFormat: PdfPageFormat.a4,
-            margin: const pw.EdgeInsets.all(16),
+            margin: const pw.EdgeInsets.all(14),
             build: (_) => pw.Center(child: pw.Image(image, fit: pw.BoxFit.contain)),
           ),
         );
@@ -437,37 +488,47 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   Future<void> _onUseTap() async {
-    if (_isBuilding) return;
+    if (_isBuilding || _isWaitingAd) return;
     if (!await hasActiveInternet()) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.t('no_net')), backgroundColor: const Color(0xFFEF4444)));
       return;
     }
+    if (_rewardedAd == null) {
+      setState(() => _isWaitingAd = true);
+      _loadAd();
+      for (int i = 0; i < 8; i++) {
+        await Future.delayed(const Duration(milliseconds: 500));
+        if (_rewardedAd != null) break;
+      }
+      if (mounted) setState(() => _isWaitingAd = false);
+    }
     if (_rewardedAd != null) {
       bool earned = false;
-      _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
-        onAdDismissedFullScreenContent: (ad) async {
-          ad.dispose();
+      final ad = _rewardedAd!;
+      _rewardedAd = null;
+      ad.fullScreenContentCallback = FullScreenContentCallback(
+        onAdDismissedFullScreenContent: (a) async {
+          a.dispose();
           _loadAd();
-          await Future.delayed(const Duration(milliseconds: 350));
+          await Future.delayed(const Duration(milliseconds: 400));
           if (earned) {
             _generatePdfAndAdvance();
           } else if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.t('ad_wait'))));
           }
         },
-        onAdFailedToShowFullScreenContent: (ad, _) {
-          ad.dispose();
+        onAdFailedToShowFullScreenContent: (a, _) {
+          a.dispose();
           _loadAd();
           _generatePdfAndAdvance();
         },
       );
-      _rewardedAd!.show(onUserEarnedReward: (_, __) => earned = true);
+      ad.show(onUserEarnedReward: (_, __) => earned = true);
     } else {
       _generatePdfAndAdvance();
     }
   }
-
   @override
   void dispose() {
     _rewardedAd?.dispose();
@@ -477,11 +538,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F5FB),
+      backgroundColor: const Color(0xFFEEF4FC),
       appBar: AppBar(
         backgroundColor: Colors.white,
         foregroundColor: const Color(0xFF0F172A),
-        title: Text('${S.t('review_title')} (${widget.imagePaths.length})', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+        title: Text('${S.t('review_title')} (${widget.imagePaths.length})', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
       ),
       body: Stack(
         children: [
@@ -491,33 +552,34 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 child: PageView.builder(
                   itemCount: widget.imagePaths.length,
                   itemBuilder: (_, i) => Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(18),
                     child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
-                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 16)],
+                      decoration: soft3DCard(radius: 24),
+                      padding: const EdgeInsets.all(10),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.file(File(widget.imagePaths[i]), fit: BoxFit.contain),
                       ),
-                      padding: const EdgeInsets.all(8),
-                      child: Image.file(File(widget.imagePaths[i]), fit: BoxFit.contain),
                     ),
                   ),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 22),
-                color: Colors.white,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                ),
                 child: Row(
                   children: [
                     Expanded(
                       child: SizedBox(
                         height: 54,
                         child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFEF4444), side: const BorderSide(color: Color(0xFFEF4444), width: 1.5), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-                          onPressed: _isBuilding ? null : () => Navigator.pop(context, true),
+                          style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFEF4444), side: const BorderSide(color: Color(0xFFEF4444), width: 1.8), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                          onPressed: (_isBuilding || _isWaitingAd) ? null : () => Navigator.pop(context, true),
                           icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444)),
-                          label: Text(S.t('discard'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                          label: Text(S.t('discard'), style: const TextStyle(fontWeight: FontWeight.w800)),
                         ),
                       ),
                     ),
@@ -526,10 +588,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       child: SizedBox(
                         height: 54,
                         child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00C853), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF16A34A), foregroundColor: Colors.white, elevation: 4, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                           onPressed: _onUseTap,
                           icon: const Icon(Icons.picture_as_pdf_rounded, color: Colors.white),
-                          label: Text(S.t('use_btn'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                          label: Text(S.t('use_btn'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white)),
                         ),
                       ),
                     ),
@@ -538,19 +600,19 @@ class _ReviewScreenState extends State<ReviewScreen> {
               ),
             ],
           ),
-          if (_isBuilding)
+          if (_isBuilding || _isWaitingAd)
             Container(
               color: Colors.black54,
               child: Center(
                 child: Container(
                   padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                  decoration: soft3DCard(radius: 22),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const CircularProgressIndicator(color: Color(0xFF1E60F2)),
                       const SizedBox(height: 16),
-                      Text(S.t('building'), style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                      Text(_isWaitingAd ? S.t('loading_ad') : S.t('building'), style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
                     ],
                   ),
                 ),
@@ -561,7 +623,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
     );
   }
 }
-
 class PdfResultScreen extends StatefulWidget {
   final String pdfPath;
   final String pdfName;
@@ -598,46 +659,51 @@ class _PdfResultScreenState extends State<PdfResultScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.t('no_net')), backgroundColor: const Color(0xFFEF4444)));
       return;
     }
+    setState(() => _adBusy = true);
+    if (_rewardedAd == null) {
+      _loadRewarded();
+      for (int i = 0; i < 8; i++) {
+        await Future.delayed(const Duration(milliseconds: 500));
+        if (_rewardedAd != null) break;
+      }
+    }
     if (_rewardedAd != null) {
-      _adBusy = true;
       bool earned = false;
-      _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
-        onAdDismissedFullScreenContent: (ad) async {
-          ad.dispose();
+      final ad = _rewardedAd!;
+      _rewardedAd = null;
+      ad.fullScreenContentCallback = FullScreenContentCallback(
+        onAdDismissedFullScreenContent: (a) async {
+          a.dispose();
           _loadRewarded();
           await Future.delayed(const Duration(milliseconds: 450));
-          _adBusy = false;
+          if (mounted) setState(() => _adBusy = false);
           if (earned) {
             await action();
           } else if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.t('ad_wait'))));
           }
         },
-        onAdFailedToShowFullScreenContent: (ad, _) async {
-          ad.dispose();
+        onAdFailedToShowFullScreenContent: (a, _) async {
+          a.dispose();
           _loadRewarded();
-          _adBusy = false;
+          if (mounted) setState(() => _adBusy = false);
           await action();
         },
       );
-      _rewardedAd!.show(onUserEarnedReward: (_, __) => earned = true);
+      ad.show(onUserEarnedReward: (_, __) => earned = true);
     } else {
+      if (mounted) setState(() => _adBusy = false);
       await action();
     }
   }
 
   Future<void> _saveToPhoneAction() async {
     if (_isSaved) return;
-    final ok = await saverChannel.invokeMethod<bool>('savePdfToDownloads', {
-      'path': widget.pdfPath,
-      'name': widget.pdfName,
-    });
+    final ok = await saverChannel.invokeMethod<bool>('savePdfToDownloads', {'path': widget.pdfPath, 'name': widget.pdfName});
     if (!mounted) return;
     if (ok == true) {
       setState(() => _isSaved = true);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${S.t('saved_ok')} (${widget.pdfName})'), backgroundColor: const Color(0xFF00C853)),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${S.t('saved_ok')} (${widget.pdfName})'), backgroundColor: const Color(0xFF16A34A)));
     }
   }
 
@@ -645,6 +711,7 @@ class _PdfResultScreenState extends State<PdfResultScreen> {
     final subject = channel == 'email' ? widget.pdfName : null;
     await Share.shareXFiles([XFile(widget.pdfPath)], subject: subject);
   }
+
   @override
   void dispose() {
     _rewardedAd?.dispose();
@@ -654,100 +721,116 @@ class _PdfResultScreenState extends State<PdfResultScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F5FB),
+      backgroundColor: const Color(0xFFEEF4FC),
       appBar: AppBar(
         backgroundColor: Colors.white,
         foregroundColor: const Color(0xFF0F172A),
         automaticallyImplyLeading: false,
-        title: const Text('VeloScan PDF', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text('VeloScan PDF', style: TextStyle(fontWeight: FontWeight.w900)),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const SizedBox(height: 4),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 18)],
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(color: const Color(0xFFEF4444).withValues(alpha: 0.12), shape: BoxShape.circle),
-                    child: const Icon(Icons.picture_as_pdf_rounded, size: 54, color: Color(0xFFEF4444)),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(S.t('ready_title'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
-                  const SizedBox(height: 6),
-                  Text('${S.t('ready_sub')} (${widget.pageCount} p.)', textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Color(0xFF475569))),
-                ],
-              ),
-            ),
-            Column(
+      body: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                SizedBox(
+                const SizedBox(height: 4),
+                Container(
                   width: double.infinity,
-                  height: 58,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _isSaved ? const Color(0xFF334155) : const Color(0xFF00C853),
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                    onPressed: _isSaved ? null : () => _showAdThenRun(_saveToPhoneAction),
-                    icon: Icon(_isSaved ? Icons.check_circle_rounded : Icons.download_rounded, size: 24, color: Colors.white),
-                    label: Text(S.t('save_phone'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                  padding: const EdgeInsets.all(26),
+                  decoration: soft3DCard(radius: 28),
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(colors: [Color(0xFFF87171), Color(0xFFDC2626)]),
+                          borderRadius: BorderRadius.circular(22),
+                          boxShadow: [BoxShadow(color: const Color(0xFFDC2626).withValues(alpha: 0.35), blurRadius: 16, offset: const Offset(0, 8))],
+                        ),
+                        child: const Icon(Icons.picture_as_pdf_rounded, size: 48, color: Colors.white),
+                      ),
+                      const SizedBox(height: 18),
+                      Text(S.t('ready_title'), style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
+                      const SizedBox(height: 6),
+                      Text('${S.t('ready_sub')} (${widget.pageCount} p.)', textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Color(0xFF475569))),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 22),
-                Text(S.t('share_title'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
-                const SizedBox(height: 12),
-                Row(
+                Column(
                   children: [
-                    _shareBtn('whatsapp', S.t('whatsapp'), Icons.chat_rounded, const Color(0xFF25D366)),
-                    const SizedBox(width: 10),
-                    _shareBtn('email', S.t('email'), Icons.email_rounded, const Color(0xFF1E60F2)),
-                    const SizedBox(width: 10),
-                    _shareBtn('others', S.t('others'), Icons.share_rounded, const Color(0xFFEF4444)),
+                    soft3DButton(
+                      label: S.t('save_phone'),
+                      icon: _isSaved ? Icons.check_circle_rounded : Icons.download_rounded,
+                      colors: _isSaved ? const [Color(0xFF475569), Color(0xFF1E293B)] : const [Color(0xFF22C55E), Color(0xFF15803D)],
+                      onTap: _isSaved ? null : () => _showAdThenRun(_saveToPhoneAction),
+                    ),
+                    const SizedBox(height: 22),
+                    Text(S.t('share_title'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        _shareBtn3D('whatsapp', S.t('whatsapp'), Icons.chat_rounded, const [Color(0xFF4ADE80), Color(0xFF16A34A)]),
+                        const SizedBox(width: 10),
+                        _shareBtn3D('email', S.t('email'), Icons.email_rounded, const [Color(0xFF60A5FA), Color(0xFF1D4ED8)]),
+                        const SizedBox(width: 10),
+                        _shareBtn3D('others', S.t('others'), Icons.share_rounded, const [Color(0xFFF87171), Color(0xFFDC2626)]),
+                      ],
+                    ),
                   ],
+                ),
+                TextButton.icon(
+                  onPressed: () => Navigator.popUntil(context, (r) => r.isFirst),
+                  icon: const Icon(Icons.home_rounded, color: Color(0xFF1E60F2)),
+                  label: Text(S.t('new_scan'), style: const TextStyle(color: Color(0xFF1E60F2), fontWeight: FontWeight.w800)),
                 ),
               ],
             ),
-            TextButton.icon(
-              onPressed: () => Navigator.popUntil(context, (r) => r.isFirst),
-              icon: const Icon(Icons.home_rounded, color: Color(0xFF1E60F2)),
-              label: Text(S.t('new_scan'), style: const TextStyle(color: Color(0xFF1E60F2), fontWeight: FontWeight.bold)),
+          ),
+          if (_adBusy)
+            Container(
+              color: Colors.black54,
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: soft3DCard(radius: 22),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(color: Color(0xFF1E60F2)),
+                      const SizedBox(height: 16),
+                      Text(S.t('loading_ad'), style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _shareBtn(String id, String label, IconData icon, Color color) {
+  Widget _shareBtn3D(String id, String label, IconData icon, List<Color> colors) {
     return Expanded(
       child: InkWell(
         onTap: () => _showAdThenRun(() => _shareAction(id)),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: color.withValues(alpha: 0.35), width: 1.5),
-          ),
+          decoration: soft3DCard(radius: 20),
           child: Column(
             children: [
-              Icon(icon, color: color, size: 28),
-              const SizedBox(height: 6),
-              Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: colors),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: Colors.white, size: 22),
+              ),
+              const SizedBox(height: 8),
+              Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
             ],
           ),
         ),
