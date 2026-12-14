@@ -441,7 +441,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   bool _isBuilding = false;
   bool _isWaitingAd = false;
   RewardedAd? _rewardedAd;
-  final String _rewardedId = 'ca-app-pub-3940256099942544/5224354917';
+  final String _rewardedId = 'ca-app-pub-1196327630205654/1578494212';
 
   @override
   void initState() {
@@ -529,6 +529,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
       _generatePdfAndAdvance();
     }
   }
+
+
   @override
   void dispose() {
     _rewardedAd?.dispose();
@@ -636,7 +638,7 @@ class _PdfResultScreenState extends State<PdfResultScreen> {
   bool _isSaved = false;
   bool _adBusy = false;
   RewardedAd? _rewardedAd;
-  final String _rewardedId = 'ca-app-pub-3940256099942544/5224354917';
+  final String _rewardedId = 'ca-app-pub-1196327630205654/1578494212';
 
   @override
   void initState() {
