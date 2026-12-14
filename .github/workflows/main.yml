@@ -36,6 +36,8 @@ jobs:
           sed -i 's/targetSdkVersion flutter.targetSdkVersion/targetSdkVersion 35/g' android/app/build.gradle || true
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 35/g' android/app/build.gradle android/app/build.gradle.kts || true
           sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 35/g' android/app/build.gradle || true
+          mkdir -p android/app/src/main/kotlin/com/lazaro/veloscan
+          cp lib/pdf_saver.kt android/app/src/main/kotlin/com/lazaro/veloscan/MainActivity.kt || true
       - run: flutter pub get
       - run: dart run flutter_launcher_icons
       - run: flutter build apk --release
