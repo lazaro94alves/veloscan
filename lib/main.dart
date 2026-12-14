@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:image_cropper/image_cropper.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:path_provider/path_provider.dart';
@@ -96,9 +97,11 @@ class S {
         'choose_title': 'Escolha a Origem',
         'choose_sub': 'Digitalize com a câmera ou importe fotos da galeria',
         'open_cam': 'ABRIR CÂMERA',
-        'open_cam_sub': 'Resolução Máxima Nativa',
+        'open_cam_sub': 'Resolução Máxima + Recorte',
         'open_gal': 'BUSCAR NA GALERIA',
         'open_gal_sub': 'Múltiplas fotos',
+        'crop_title': 'Ajustar Cantos e Girar',
+        'crop_btn': 'Recortar / Girar',
         'review_title': 'Revisar Documento',
         'discard': 'DESCARTAR',
         'use_btn': 'USAR',
@@ -124,9 +127,11 @@ class S {
         'choose_title': 'Choose Source',
         'choose_sub': 'Scan with camera or import photos from gallery',
         'open_cam': 'OPEN CAMERA',
-        'open_cam_sub': 'Maximum Native Resolution',
+        'open_cam_sub': 'Max Resolution + Crop',
         'open_gal': 'PICK FROM GALLERY',
         'open_gal_sub': 'Multiple photos',
+        'crop_title': 'Adjust Corners & Rotate',
+        'crop_btn': 'Crop / Rotate',
         'review_title': 'Review Document',
         'discard': 'DISCARD',
         'use_btn': 'USE',
@@ -152,9 +157,11 @@ class S {
         'choose_title': 'Elige el Origen',
         'choose_sub': 'Escanea con la cámara o importa fotos de galería',
         'open_cam': 'ABRIR CÁMARA',
-        'open_cam_sub': 'Resolución Máxima Nativa',
+        'open_cam_sub': 'Resolución Máxima + Recorte',
         'open_gal': 'BUSCAR EN GALERÍA',
         'open_gal_sub': 'Múltiples fotos',
+        'crop_title': 'Ajustar Esquinas y Girar',
+        'crop_btn': 'Recortar / Girar',
         'review_title': 'Revisar Documento',
         'discard': 'DESCARTAR',
         'use_btn': 'USAR',
@@ -309,6 +316,24 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
+Future<String?> openCropper(String path) async {
+  final cropped = await ImageCropper().cropImage(
+    sourcePath: path,
+    compressQuality: 100,
+    uiSettings: [
+      AndroidUiSettings(
+        toolbarTitle: S.t('crop_title'),
+        toolbarColor: const Color(0xFF1E60F2),
+        toolbarWidgetColor: Colors.white,
+        activeControlsWidgetColor: const Color(0xFF1E60F2),
+        initAspectRatio: CropAspectRatioPreset.original,
+        lockAspectRatio: false,
+      ),
+    ],
+  );
+  return cropped?.path;
+}
+
 class SourceSelectScreen extends StatefulWidget {
   const SourceSelectScreen({super.key});
   @override
@@ -324,9 +349,12 @@ class _SourceSelectScreenState extends State<SourceSelectScreen> {
     }
     final photo = await ImagePicker().pickImage(source: ImageSource.camera);
     if (photo == null || !mounted) return;
+    final croppedPath = await openCropper(photo.path);
+    if (!mounted) return;
+    final finalPath = croppedPath ?? photo.path;
     final rePick = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => ReviewScreen(imagePaths: [photo.path], fromCamera: true)),
+      MaterialPageRoute(builder: (_) => ReviewScreen(imagePaths: [finalPath], fromCamera: true)),
     );
     if (rePick == true && mounted) _openNativeCamera();
   }
@@ -340,6 +368,11 @@ class _SourceSelectScreenState extends State<SourceSelectScreen> {
     final picked = await ImagePicker().pickMultiImage();
     if (picked.isEmpty || !mounted) return;
     final paths = picked.map((e) => e.path).toList();
+    if (paths.length == 1) {
+      final cropped = await openCropper(paths.first);
+      if (cropped != null) paths[0] = cropped;
+    }
+    if (!mounted) return;
     final rePick = await Navigator.push<bool>(
       context,
       MaterialPageRoute(builder: (_) => ReviewScreen(imagePaths: paths, fromCamera: false)),
@@ -438,6 +471,8 @@ class ReviewScreen extends StatefulWidget {
 }
 
 class _ReviewScreenState extends State<ReviewScreen> {
+  late List<String> _paths;
+  int _currentIndex = 0;
   bool _isBuilding = false;
   bool _isWaitingAd = false;
   RewardedAd? _rewardedAd;
@@ -446,6 +481,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   @override
   void initState() {
     super.initState();
+    _paths = List<String>.from(widget.imagePaths);
     _loadAd();
   }
 
@@ -457,11 +493,19 @@ class _ReviewScreenState extends State<ReviewScreen> {
     );
   }
 
+  Future<void> _cropCurrentPage() async {
+    if (_isBuilding || _isWaitingAd) return;
+    final cropped = await openCropper(_paths[_currentIndex]);
+    if (cropped != null && mounted) {
+      setState(() => _paths[_currentIndex] = cropped);
+    }
+  }
+
   Future<void> _generatePdfAndAdvance() async {
     setState(() => _isBuilding = true);
     try {
       final pdf = pw.Document();
-      for (final path in widget.imagePaths) {
+      for (final path in _paths) {
         final bytes = await File(path).readAsBytes();
         final image = pw.MemoryImage(bytes);
         pdf.addPage(
@@ -480,7 +524,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       setState(() => _isBuilding = false);
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => PdfResultScreen(pdfPath: pdfFile.path, pdfName: name, pageCount: widget.imagePaths.length)),
+        MaterialPageRoute(builder: (_) => PdfResultScreen(pdfPath: pdfFile.path, pdfName: name, pageCount: _paths.length)),
       );
     } catch (_) {
       if (mounted) setState(() => _isBuilding = false);
@@ -530,7 +574,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
     }
   }
 
-
   @override
   void dispose() {
     _rewardedAd?.dispose();
@@ -544,7 +587,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         foregroundColor: const Color(0xFF0F172A),
-        title: Text('${S.t('review_title')} (${widget.imagePaths.length})', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+        title: Text('${S.t('review_title')} (${_paths.length})', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+        actions: [
+          TextButton.icon(
+            onPressed: (_isBuilding || _isWaitingAd) ? null : _cropCurrentPage,
+            icon: const Icon(Icons.crop_rotate_rounded, color: Color(0xFF1E60F2), size: 20),
+            label: Text(S.t('crop_btn'), style: const TextStyle(color: Color(0xFF1E60F2), fontWeight: FontWeight.w800, fontSize: 13)),
+          ),
+        ],
       ),
       body: Stack(
         children: [
@@ -552,7 +602,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
             children: [
               Expanded(
                 child: PageView.builder(
-                  itemCount: widget.imagePaths.length,
+                  itemCount: _paths.length,
+                  onPageChanged: (idx) => setState(() => _currentIndex = idx),
                   itemBuilder: (_, i) => Padding(
                     padding: const EdgeInsets.all(18),
                     child: Container(
@@ -560,7 +611,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       padding: const EdgeInsets.all(10),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(16),
-                        child: Image.file(File(widget.imagePaths[i]), fit: BoxFit.contain),
+                        child: Image.file(File(_paths[i]), fit: BoxFit.contain),
                       ),
                     ),
                   ),
@@ -625,6 +676,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     );
   }
 }
+
 class PdfResultScreen extends StatefulWidget {
   final String pdfPath;
   final String pdfName;
