@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pdf/pdf.dart';
@@ -11,6 +12,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:http/http.dart' as http;
 
+const MethodChannel saverChannel = MethodChannel('com.lazaro.veloscan/saver');
 final ValueNotifier<String> appLang = ValueNotifier<String>('en');
 
 Future<void> main() async {
@@ -51,7 +53,7 @@ class S {
       'pt': {
         'subtitle': 'Scanner Rápido de Documentos & Fotos em PDF',
         'start': 'COMEÇAR AGORA',
-        'creator': 'CRIADO POR LÁZARO ALVES',
+        'creator': 'Criado por Lázaro Alves',
         'version': 'VeloScan 2D Pro • Versão 1.0',
         'no_net': 'Conecte-se à internet para usar o VeloScan.',
         'choose_title': 'Escolha a Origem',
@@ -64,9 +66,9 @@ class S {
         'building': 'Gerando PDF em Alta Definição...',
         'ad_wait': 'Assista ao vídeo completo para continuar.',
         'ready_title': 'PDF Pronto!',
-        'ready_sub': 'Seu documento PDF foi gerado com sucesso',
+        'ready_sub': 'Documento PDF gerado com sucesso',
         'save_phone': 'SALVAR NO CELULAR',
-        'saved_ok': 'PDF salvo com sucesso no celular!',
+        'saved_ok': 'Salvo em Downloads / VeloScan!',
         'share_title': 'Compartilhar PDF via:',
         'whatsapp': 'WhatsApp',
         'email': 'E-mail',
@@ -76,7 +78,7 @@ class S {
       'en': {
         'subtitle': 'Fast Document & Photo to PDF Scanner',
         'start': 'START NOW',
-        'creator': 'CREATED BY LÁZARO ALVES',
+        'creator': 'Created by Lázaro Alves',
         'version': 'VeloScan 2D Pro • Version 1.0',
         'no_net': 'Connect to the internet to use VeloScan.',
         'choose_title': 'Choose Source',
@@ -89,9 +91,9 @@ class S {
         'building': 'Creating High-Definition PDF...',
         'ad_wait': 'Watch the full video to continue.',
         'ready_title': 'PDF Ready!',
-        'ready_sub': 'Your PDF document was created successfully',
+        'ready_sub': 'PDF document created successfully',
         'save_phone': 'SAVE TO PHONE',
-        'saved_ok': 'PDF saved to your phone!',
+        'saved_ok': 'Saved in Downloads / VeloScan!',
         'share_title': 'Share PDF via:',
         'whatsapp': 'WhatsApp',
         'email': 'E-mail',
@@ -101,7 +103,7 @@ class S {
       'es': {
         'subtitle': 'Escáner Rápido de Documentos y Fotos a PDF',
         'start': 'EMPEZAR AHORA',
-        'creator': 'CREADO POR LÁZARO ALVES',
+        'creator': 'Creado por Lázaro Alves',
         'version': 'VeloScan 2D Pro • Versión 1.0',
         'no_net': 'Conéctate a internet para usar VeloScan.',
         'choose_title': 'Elige el Origen',
@@ -114,9 +116,9 @@ class S {
         'building': 'Generando PDF en Alta Definición...',
         'ad_wait': 'Mira el video completo para continuar.',
         'ready_title': '¡PDF Listo!',
-        'ready_sub': 'Tu documento PDF se creó con éxito',
+        'ready_sub': 'Documento PDF creado con éxito',
         'save_phone': 'GUARDAR EN EL TELÉFONO',
-        'saved_ok': '¡PDF guardado en el teléfono!',
+        'saved_ok': '¡Guardado en Descargas / VeloScan!',
         'share_title': 'Compartir PDF por:',
         'whatsapp': 'WhatsApp',
         'email': 'Correo',
@@ -137,7 +139,7 @@ class VeloScanApp extends StatelessWidget {
       title: 'VeloScan',
       theme: ThemeData(
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF6F8FC),
+        scaffoldBackgroundColor: const Color(0xFFF1F5FB),
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1E60F2)),
       ),
       home: const WelcomeScreen(),
@@ -165,42 +167,50 @@ class WelcomeScreen extends StatelessWidget {
       valueListenable: appLang,
       builder: (_, __, ___) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF6F8FC),
+          backgroundColor: const Color(0xFFF1F5FB),
           body: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const SizedBox(height: 6),
-                  Column(
-                    children: [
-                      Container(
-                        width: 146,
-                        height: 146,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(34),
-                          boxShadow: [
-                            BoxShadow(color: const Color(0xFF1E60F2).withValues(alpha: 0.28), blurRadius: 26, offset: const Offset(0, 12)),
-                          ],
+                  const SizedBox(height: 4),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      boxShadow: [BoxShadow(color: const Color(0xFF0F172A).withValues(alpha: 0.05), blurRadius: 20, offset: const Offset(0, 8))],
+                    ),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 132,
+                          height: 132,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(32),
+                            boxShadow: [BoxShadow(color: const Color(0xFF1E60F2).withValues(alpha: 0.25), blurRadius: 22, offset: const Offset(0, 10))],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(32),
+                            child: Image.asset('assets/logo.png', fit: BoxFit.cover),
+                          ),
                         ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(34),
-                          child: Image.asset('assets/logo.png', fit: BoxFit.cover),
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-                      const Text('VeloScan', style: TextStyle(fontSize: 38, fontWeight: FontWeight.w900, color: Color(0xFF0F172A), letterSpacing: 0.8)),
-                      const SizedBox(height: 6),
-                      Text(S.t('subtitle'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: Color(0xFF475569), fontWeight: FontWeight.w500)),
-                    ],
+                        const SizedBox(height: 18),
+                        const Text('VeloScan', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: Color(0xFF0F172A), letterSpacing: 0.6)),
+                        const SizedBox(height: 6),
+                        Text(S.t('subtitle'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14.5, color: Color(0xFF475569), height: 1.35)),
+                      ],
+                    ),
                   ),
                   Container(
                     padding: const EdgeInsets.all(5),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(30),
-                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 14, offset: const Offset(0, 4))],
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -216,18 +226,18 @@ class WelcomeScreen extends StatelessWidget {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF1E60F2),
                             foregroundColor: Colors.white,
-                            elevation: 6,
+                            elevation: 4,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                           ),
                           onPressed: () => _onStart(context),
-                          icon: const Icon(Icons.document_scanner_rounded, size: 24),
-                          label: Text(S.t('start'), style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.bold, letterSpacing: 0.8)),
+                          icon: const Icon(Icons.document_scanner_rounded, size: 24, color: Colors.white),
+                          label: Text(S.t('start'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 0.6)),
                         ),
                       ),
-                      const SizedBox(height: 18),
-                      Text(S.t('version'), style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                      const SizedBox(height: 3),
-                      Text(S.t('creator'), style: const TextStyle(fontSize: 12.5, color: Color(0xFF0F172A), fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 14),
+                      Text(S.t('version'), style: const TextStyle(fontSize: 11.5, color: Color(0xFF94A3B8))),
+                      const SizedBox(height: 2),
+                      Text(S.t('creator'), style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B), fontWeight: FontWeight.w500)),
                     ],
                   ),
                 ],
@@ -304,49 +314,64 @@ class _SourceSelectScreenState extends State<SourceSelectScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FC),
+      backgroundColor: const Color(0xFFF1F5FB),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: Colors.white,
         elevation: 0,
         foregroundColor: const Color(0xFF0F172A),
         title: const Text('VeloScan', style: TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(22),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(color: const Color(0xFF1E60F2).withValues(alpha: 0.1), shape: BoxShape.circle),
-              child: const Icon(Icons.document_scanner_rounded, size: 64, color: Color(0xFF1E60F2)),
-            ),
-            const SizedBox(height: 20),
-            Text(S.t('choose_title'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
-            const SizedBox(height: 8),
-            Text(S.t('choose_sub'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14.5, color: Color(0xFF475569))),
-            const SizedBox(height: 36),
-            SizedBox(
-              width: double.infinity,
-              height: 62,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1E60F2), foregroundColor: Colors.white, elevation: 5, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
-                onPressed: _openScannerCamera,
-                icon: const Icon(Icons.camera_alt_rounded, size: 26),
-                label: Text(S.t('open_cam'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              ),
+            Text(S.t('choose_title'), style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
+            const SizedBox(height: 6),
+            Text(S.t('choose_sub'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Color(0xFF64748B))),
+            const SizedBox(height: 28),
+            _sourceCard2D(
+              title: S.t('open_cam'),
+              icon: Icons.camera_alt_rounded,
+              color: const Color(0xFF1E60F2),
+              onTap: _openScannerCamera,
             ),
             const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              height: 62,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00C853), foregroundColor: Colors.white, elevation: 5, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
-                onPressed: _pickFromGallery,
-                icon: const Icon(Icons.photo_library_rounded, size: 26),
-                label: Text(S.t('open_gal'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              ),
+            _sourceCard2D(
+              title: S.t('open_gal'),
+              icon: Icons.photo_library_rounded,
+              color: const Color(0xFF00C853),
+              onTap: _pickFromGallery,
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sourceCard2D({required String title, required IconData icon, required Color color, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(22),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: color.withValues(alpha: 0.35), width: 1.8),
+          boxShadow: [BoxShadow(color: color.withValues(alpha: 0.08), blurRadius: 16, offset: const Offset(0, 6))],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16)),
+              child: Icon(icon, color: Colors.white, size: 28),
+            ),
+            const SizedBox(width: 16),
+            Expanded(child: Text(title, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)))),
+            Icon(Icons.arrow_forward_ios_rounded, color: color, size: 18),
           ],
         ),
       ),
@@ -397,13 +422,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
         );
       }
       final dir = await getTemporaryDirectory();
-      final pdfFile = File('${dir.path}/VeloScan_${DateTime.now().millisecondsSinceEpoch}.pdf');
+      final name = 'VeloScan_${DateTime.now().millisecondsSinceEpoch}.pdf';
+      final pdfFile = File('${dir.path}/$name');
       await pdfFile.writeAsBytes(await pdf.save());
       if (!mounted) return;
       setState(() => _isBuilding = false);
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => PdfResultScreen(pdfPath: pdfFile.path, pageCount: widget.imagePaths.length)),
+        MaterialPageRoute(builder: (_) => PdfResultScreen(pdfPath: pdfFile.path, pdfName: name, pageCount: widget.imagePaths.length)),
       );
     } catch (_) {
       if (mounted) setState(() => _isBuilding = false);
@@ -420,9 +446,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
     if (_rewardedAd != null) {
       bool earned = false;
       _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
-        onAdDismissedFullScreenContent: (ad) {
+        onAdDismissedFullScreenContent: (ad) async {
           ad.dispose();
           _loadAd();
+          await Future.delayed(const Duration(milliseconds: 350));
           if (earned) {
             _generatePdfAndAdvance();
           } else if (mounted) {
@@ -450,7 +477,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FC),
+      backgroundColor: const Color(0xFFF1F5FB),
       appBar: AppBar(
         backgroundColor: Colors.white,
         foregroundColor: const Color(0xFF0F172A),
@@ -468,8 +495,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
-                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 16)],
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 16)],
                       ),
                       padding: const EdgeInsets.all(8),
                       child: Image.file(File(widget.imagePaths[i]), fit: BoxFit.contain),
@@ -488,7 +516,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFEF4444), side: const BorderSide(color: Color(0xFFEF4444), width: 1.5), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                           onPressed: _isBuilding ? null : () => Navigator.pop(context, true),
-                          icon: const Icon(Icons.delete_outline_rounded),
+                          icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444)),
                           label: Text(S.t('discard'), style: const TextStyle(fontWeight: FontWeight.bold)),
                         ),
                       ),
@@ -500,8 +528,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00C853), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                           onPressed: _onUseTap,
-                          icon: const Icon(Icons.picture_as_pdf_rounded),
-                          label: Text(S.t('use_btn'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                          icon: const Icon(Icons.picture_as_pdf_rounded, color: Colors.white),
+                          label: Text(S.t('use_btn'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
                         ),
                       ),
                     ),
@@ -536,96 +564,97 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
 class PdfResultScreen extends StatefulWidget {
   final String pdfPath;
+  final String pdfName;
   final int pageCount;
-  const PdfResultScreen({super.key, required this.pdfPath, required this.pageCount});
+  const PdfResultScreen({super.key, required this.pdfPath, required this.pdfName, required this.pageCount});
   @override
   State<PdfResultScreen> createState() => _PdfResultScreenState();
 }
 
 class _PdfResultScreenState extends State<PdfResultScreen> {
   bool _isSaved = false;
-  RewardedAd? _shareAd;
+  bool _adBusy = false;
+  RewardedAd? _rewardedAd;
   final String _rewardedId = 'ca-app-pub-3940256099942544/5224354917';
 
   @override
   void initState() {
     super.initState();
-    _loadShareAd();
+    _loadRewarded();
   }
 
-  void _loadShareAd() {
+  void _loadRewarded() {
     RewardedAd.load(
       adUnitId: _rewardedId,
       request: const AdRequest(),
-      rewardedAdLoadCallback: RewardedAdLoadCallback(onAdLoaded: (ad) => _shareAd = ad, onAdFailedToLoad: (_) => _shareAd = null),
+      rewardedAdLoadCallback: RewardedAdLoadCallback(onAdLoaded: (ad) => _rewardedAd = ad, onAdFailedToLoad: (_) => _rewardedAd = null),
     );
   }
 
-  Future<void> _saveToPhone() async {
+  Future<void> _showAdThenRun(Future<void> Function() action) async {
+    if (_adBusy) return;
     if (!await hasActiveInternet()) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.t('no_net')), backgroundColor: const Color(0xFFEF4444)));
       return;
     }
-    try {
-      final dir = Directory('/storage/emulated/0/Download/VeloScan');
-      if (!await dir.exists()) await dir.create(recursive: true);
-      final dest = File('${dir.path}/VeloScan_${DateTime.now().millisecondsSinceEpoch}.pdf');
-      await File(widget.pdfPath).copy(dest.path);
-    } catch (_) {
-      final appDir = await getApplicationDocumentsDirectory();
-      final dest = File('${appDir.path}/VeloScan_${DateTime.now().millisecondsSinceEpoch}.pdf');
-      await File(widget.pdfPath).copy(dest.path);
-    }
-    if (!mounted) return;
-    setState(() => _isSaved = true);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.t('saved_ok')), backgroundColor: const Color(0xFF00C853)));
-  }
-
-  Future<void> _onShareChannelTap(String channel) async {
-    if (!await hasActiveInternet()) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.t('no_net')), backgroundColor: const Color(0xFFEF4444)));
-      return;
-    }
-    if (_shareAd != null) {
+    if (_rewardedAd != null) {
+      _adBusy = true;
       bool earned = false;
-      _shareAd!.fullScreenContentCallback = FullScreenContentCallback(
-        onAdDismissedFullScreenContent: (ad) {
+      _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
+        onAdDismissedFullScreenContent: (ad) async {
           ad.dispose();
-          _loadShareAd();
+          _loadRewarded();
+          await Future.delayed(const Duration(milliseconds: 450));
+          _adBusy = false;
           if (earned) {
-            _executeShare(channel);
+            await action();
           } else if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.t('ad_wait'))));
           }
         },
-        onAdFailedToShowFullScreenContent: (ad, _) {
+        onAdFailedToShowFullScreenContent: (ad, _) async {
           ad.dispose();
-          _loadShareAd();
-          _executeShare(channel);
+          _loadRewarded();
+          _adBusy = false;
+          await action();
         },
       );
-      _shareAd!.show(onUserEarnedReward: (_, __) => earned = true);
+      _rewardedAd!.show(onUserEarnedReward: (_, __) => earned = true);
     } else {
-      _executeShare(channel);
+      await action();
     }
   }
 
-  Future<void> _executeShare(String channel) async {
-    final subject = channel == 'email' ? 'VeloScan PDF Document' : null;
+  Future<void> _saveToPhoneAction() async {
+    if (_isSaved) return;
+    final ok = await saverChannel.invokeMethod<bool>('savePdfToDownloads', {
+      'path': widget.pdfPath,
+      'name': widget.pdfName,
+    });
+    if (!mounted) return;
+    if (ok == true) {
+      setState(() => _isSaved = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${S.t('saved_ok')} (${widget.pdfName})'), backgroundColor: const Color(0xFF00C853)),
+      );
+    }
+  }
+
+  Future<void> _shareAction(String channel) async {
+    final subject = channel == 'email' ? widget.pdfName : null;
     await Share.shareXFiles([XFile(widget.pdfPath)], subject: subject);
   }
   @override
   void dispose() {
-    _shareAd?.dispose();
+    _rewardedAd?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FC),
+      backgroundColor: const Color(0xFFF1F5FB),
       appBar: AppBar(
         backgroundColor: Colors.white,
         foregroundColor: const Color(0xFF0F172A),
@@ -644,7 +673,8 @@ class _PdfResultScreenState extends State<PdfResultScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 18)],
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 18)],
               ),
               child: Column(
                 children: [
@@ -671,9 +701,9 @@ class _PdfResultScreenState extends State<PdfResultScreen> {
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
-                    onPressed: _saveToPhone,
-                    icon: Icon(_isSaved ? Icons.check_circle_rounded : Icons.download_rounded, size: 24),
-                    label: Text(S.t('save_phone'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    onPressed: _isSaved ? null : () => _showAdThenRun(_saveToPhoneAction),
+                    icon: Icon(_isSaved ? Icons.check_circle_rounded : Icons.download_rounded, size: 24, color: Colors.white),
+                    label: Text(S.t('save_phone'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
                   ),
                 ),
                 const SizedBox(height: 22),
@@ -704,7 +734,7 @@ class _PdfResultScreenState extends State<PdfResultScreen> {
   Widget _shareBtn(String id, String label, IconData icon, Color color) {
     return Expanded(
       child: InkWell(
-        onTap: () => _onShareChannelTap(id),
+        onTap: () => _showAdThenRun(() => _shareAction(id)),
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
