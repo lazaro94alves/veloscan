@@ -36,6 +36,7 @@ jobs:
           sed -i 's/targetSdkVersion flutter.targetSdkVersion/targetSdkVersion 35/g' android/app/build.gradle || true
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 35/g' android/app/build.gradle android/app/build.gradle.kts || true
           sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 35/g' android/app/build.gradle || true
+          sed -i 's/signingConfig = signingConfigs.getByName("debug")/signingConfig = signingConfigs.create("release") { storeFile = file("upload-keystore.jks"); storePassword = System.getenv("KEYSTORE_PASSWORD"); keyAlias = System.getenv("KEY_ALIAS"); keyPassword = System.getenv("KEY_PASSWORD") }/' android/app/build.gradle.kts || true
           mkdir -p android/app/src/main/kotlin/com/lazaro/veloscan
           cp lib/pdf_saver.kt android/app/src/main/kotlin/com/lazaro/veloscan/MainActivity.kt || true
       - name: Decode Keystore
@@ -44,17 +45,17 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
-            cat << 'EOF' > android/key.properties
-          storePassword=${{ secrets.KEYSTORE_PASSWORD }}
-          keyPassword=${{ secrets.KEY_PASSWORD }}
-          keyAlias=${{ secrets.KEY_ALIAS }}
-          storeFile=upload-keystore.jks
-          EOF
           fi
       - run: flutter pub get
       - run: dart run flutter_launcher_icons
-      - run: flutter build appbundle --release
-      - run: flutter build apk --release
+      - name: Build AAB e APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          flutter build appbundle --release
+          flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: VeloScan-AAB-PlayStore
