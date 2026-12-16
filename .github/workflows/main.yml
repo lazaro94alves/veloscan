@@ -75,7 +75,8 @@ jobs:
                   }
               }
               buildTypes {"""
-          text = header + text.replace("    buildTypes {", signing_block, 1)
+          text = text.replace("android {", header + "android {", 1)
+          text = text.replace("    buildTypes {", signing_block, 1)
           text = text.replace("signingConfigs.getByName(\"debug\")", "signingConfigs.getByName(\"release\")")
           with open("android/app/build.gradle.kts", "w") as f:
               f.write(text)
@@ -96,7 +97,8 @@ jobs:
                   }
               }
               buildTypes {"""
-          text = header + text.replace("    buildTypes {", signing_block, 1)
+          text = text.replace("android {", header + "android {", 1)
+          text = text.replace("    buildTypes {", signing_block, 1)
           text = text.replace("signingConfigs.debug", "signingConfigs.release")
           with open("android/app/build.gradle", "w") as f:
               f.write(text)
