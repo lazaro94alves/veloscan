@@ -106,7 +106,7 @@ class S {
         'discard': 'DESCARTAR',
         'use_btn': 'USAR',
         'building': 'Gerando PDF em Alta Definição...',
-        'loading_ad': 'Carregando vídeo...',
+        'loading_ad': 'Carregando PDF...',
         'ad_wait': 'Assista ao vídeo completo para continuar.',
         'ready_title': 'PDF Pronto!',
         'ready_sub': 'Documento PDF gerado com sucesso',
@@ -136,7 +136,7 @@ class S {
         'discard': 'DISCARD',
         'use_btn': 'USE',
         'building': 'Creating High-Definition PDF...',
-        'loading_ad': 'Loading video...',
+        'loading_ad': 'Loading PDF...',
         'ad_wait': 'Watch the full video to continue.',
         'ready_title': 'PDF Ready!',
         'ready_sub': 'PDF document created successfully',
@@ -166,7 +166,7 @@ class S {
         'discard': 'DESCARTAR',
         'use_btn': 'USAR',
         'building': 'Generando PDF en Alta Definición...',
-        'loading_ad': 'Cargando video...',
+        'loading_ad': 'Cargando PDF...',
         'ad_wait': 'Mira el video completo para continuar.',
         'ready_title': '¡PDF Listo!',
         'ready_sub': 'Documento PDF creado con éxito',
@@ -573,7 +573,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
       _generatePdfAndAdvance();
     }
   }
-
   @override
   void dispose() {
     _rewardedAd?.dispose();
