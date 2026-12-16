@@ -26,6 +26,7 @@ jobs:
         run: |
           mkdir -p assets
           cp file_* assets/logo.png || true
+          sed -i 's/^version:.*/version: 1.0.1+2/' pubspec.yaml
           flutter create --org com.lazaro --project-name veloscan .
           sed -i 's/gradle-8.3-all.zip/gradle-8.4-all.zip/g' android/gradle/wrapper/gradle-wrapper.properties || true
           sed -i 's/8.1.0/8.3.0/g' android/settings.gradle || true
