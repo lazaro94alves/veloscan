@@ -17,6 +17,13 @@ final ValueNotifier<String> appLang = ValueNotifier<String>('en');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+    ),
+  );
   final sysLang = ui.PlatformDispatcher.instance.locale.languageCode;
   const supported = ['pt', 'en', 'es'];
   appLang.value = supported.contains(sysLang) ? sysLang : 'en';
@@ -236,12 +243,13 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               ),
               SafeArea(
+                minimum: const EdgeInsets.only(top: 12, bottom: 20),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
+                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
@@ -390,31 +398,35 @@ class _SourceSelectScreenState extends State<SourceSelectScreen> {
         foregroundColor: const Color(0xFF0F172A),
         title: const Text('VeloScan', style: TextStyle(fontWeight: FontWeight.w900)),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(S.t('choose_title'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
-            const SizedBox(height: 6),
-            Text(S.t('choose_sub'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14.5, color: Color(0xFF64748B))),
-            const SizedBox(height: 30),
-            _sourceCard3D(
-              title: S.t('open_cam'),
-              subtitle: S.t('open_cam_sub'),
-              icon: Icons.camera_alt_rounded,
-              colors: const [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
-              onTap: _openNativeCamera,
-            ),
-            const SizedBox(height: 18),
-            _sourceCard3D(
-              title: S.t('open_gal'),
-              subtitle: S.t('open_gal_sub'),
-              icon: Icons.photo_library_rounded,
-              colors: const [Color(0xFF22C55E), Color(0xFF15803D)],
-              onTap: _pickFromGallery,
-            ),
-          ],
+      body: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: 20),
+        child: Padding(
+          padding: const EdgeInsets.all(22),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(S.t('choose_title'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
+              const SizedBox(height: 6),
+              Text(S.t('choose_sub'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14.5, color: Color(0xFF64748B))),
+              const SizedBox(height: 30),
+              _sourceCard3D(
+                title: S.t('open_cam'),
+                subtitle: S.t('open_cam_sub'),
+                icon: Icons.camera_alt_rounded,
+                colors: const [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
+                onTap: _openNativeCamera,
+              ),
+              const SizedBox(height: 18),
+              _sourceCard3D(
+                title: S.t('open_gal'),
+                subtitle: S.t('open_gal_sub'),
+                icon: Icons.photo_library_rounded,
+                colors: const [Color(0xFF22C55E), Color(0xFF15803D)],
+                onTap: _pickFromGallery,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -461,6 +473,7 @@ class _SourceSelectScreenState extends State<SourceSelectScreen> {
     );
   }
 }
+
 
 class ReviewScreen extends StatefulWidget {
   final List<String> imagePaths;
@@ -573,6 +586,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       _generatePdfAndAdvance();
     }
   }
+
   @override
   void dispose() {
     _rewardedAd?.dispose();
@@ -617,37 +631,43 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 22),
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 54,
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFEF4444), side: const BorderSide(color: Color(0xFFEF4444), width: 1.8), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                          onPressed: (_isBuilding || _isWaitingAd) ? null : () => Navigator.pop(context, true),
-                          icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444)),
-                          label: Text(S.t('discard'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                child: SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.only(bottom: 16),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 54,
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFEF4444), side: const BorderSide(color: Color(0xFFEF4444), width: 1.8), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                              onPressed: (_isBuilding || _isWaitingAd) ? null : () => Navigator.pop(context, true),
+                              icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444)),
+                              label: Text(S.t('discard'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: SizedBox(
-                        height: 54,
-                        child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF16A34A), foregroundColor: Colors.white, elevation: 4, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                          onPressed: _onUseTap,
-                          icon: const Icon(Icons.picture_as_pdf_rounded, color: Colors.white),
-                          label: Text(S.t('use_btn'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white)),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: SizedBox(
+                            height: 54,
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF16A34A), foregroundColor: Colors.white, elevation: 4, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                              onPressed: _onUseTap,
+                              icon: const Icon(Icons.picture_as_pdf_rounded, color: Colors.white),
+                              label: Text(S.t('use_btn'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white)),
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ],
@@ -783,62 +803,69 @@ class _PdfResultScreenState extends State<PdfResultScreen> {
       ),
       body: Stack(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const SizedBox(height: 4),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(26),
-                  decoration: soft3DCard(radius: 28),
-                  child: Column(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [Color(0xFFF87171), Color(0xFFDC2626)]),
-                          borderRadius: BorderRadius.circular(22),
-                          boxShadow: [BoxShadow(color: const Color(0xFFDC2626).withValues(alpha: 0.35), blurRadius: 16, offset: const Offset(0, 8))],
-                        ),
-                        child: const Icon(Icons.picture_as_pdf_rounded, size: 48, color: Colors.white),
-                      ),
-                      const SizedBox(height: 18),
-                      Text(S.t('ready_title'), style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
-                      const SizedBox(height: 6),
-                      Text('${S.t('ready_sub')} (${widget.pageCount} p.)', textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Color(0xFF475569))),
-                    ],
-                  ),
-                ),
-                Column(
-                  children: [
-                    soft3DButton(
-                      label: S.t('save_phone'),
-                      icon: _isSaved ? Icons.check_circle_rounded : Icons.download_rounded,
-                      colors: _isSaved ? const [Color(0xFF475569), Color(0xFF1E293B)] : const [Color(0xFF22C55E), Color(0xFF15803D)],
-                      onTap: _isSaved ? null : () => _showAdThenRun(_saveToPhoneAction),
-                    ),
-                    const SizedBox(height: 22),
-                    Text(S.t('share_title'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
-                    const SizedBox(height: 12),
-                    Row(
+          SafeArea(
+            top: false,
+            minimum: const EdgeInsets.only(bottom: 24),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 18, 22, 16),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const SizedBox(height: 4),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(26),
+                    decoration: soft3DCard(radius: 28),
+                    child: Column(
                       children: [
-                        _shareBtn3D('whatsapp', S.t('whatsapp'), Icons.chat_rounded, const [Color(0xFF4ADE80), Color(0xFF16A34A)]),
-                        const SizedBox(width: 10),
-                        _shareBtn3D('email', S.t('email'), Icons.email_rounded, const [Color(0xFF60A5FA), Color(0xFF1D4ED8)]),
-                        const SizedBox(width: 10),
-                        _shareBtn3D('others', S.t('others'), Icons.share_rounded, const [Color(0xFFF87171), Color(0xFFDC2626)]),
+                        Container(
+                          padding: const EdgeInsets.all(18),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(colors: [Color(0xFFF87171), Color(0xFFDC2626)]),
+                            borderRadius: BorderRadius.circular(22),
+                            boxShadow: [BoxShadow(color: const Color(0xFFDC2626).withValues(alpha: 0.35), blurRadius: 16, offset: const Offset(0, 8))],
+                          ),
+                          child: const Icon(Icons.picture_as_pdf_rounded, size: 48, color: Colors.white),
+                        ),
+                        const SizedBox(height: 18),
+                        Text(S.t('ready_title'), style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
+                        const SizedBox(height: 6),
+                        Text('${S.t('ready_sub')} (${widget.pageCount} p.)', textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Color(0xFF475569))),
                       ],
                     ),
-                  ],
-                ),
-                TextButton.icon(
-                  onPressed: () => Navigator.popUntil(context, (r) => r.isFirst),
-                  icon: const Icon(Icons.home_rounded, color: Color(0xFF1E60F2)),
-                  label: Text(S.t('new_scan'), style: const TextStyle(color: Color(0xFF1E60F2), fontWeight: FontWeight.w800)),
-                ),
-              ],
+                  ),
+                  Column(
+                    children: [
+                      soft3DButton(
+                        label: S.t('save_phone'),
+                        icon: _isSaved ? Icons.check_circle_rounded : Icons.download_rounded,
+                        colors: _isSaved ? const [Color(0xFF475569), Color(0xFF1E293B)] : const [Color(0xFF22C55E), Color(0xFF15803D)],
+                        onTap: _isSaved ? null : () => _showAdThenRun(_saveToPhoneAction),
+                      ),
+                      const SizedBox(height: 22),
+                      Text(S.t('share_title'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          _shareBtn3D('whatsapp', S.t('whatsapp'), Icons.chat_rounded, const [Color(0xFF4ADE80), Color(0xFF16A34A)]),
+                          const SizedBox(width: 10),
+                          _shareBtn3D('email', S.t('email'), Icons.email_rounded, const [Color(0xFF60A5FA), Color(0xFF1D4ED8)]),
+                          const SizedBox(width: 10),
+                          _shareBtn3D('others', S.t('others'), Icons.share_rounded, const [Color(0xFFF87171), Color(0xFFDC2626)]),
+                        ],
+                      ),
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: TextButton.icon(
+                      onPressed: () => Navigator.popUntil(context, (r) => r.isFirst),
+                      icon: const Icon(Icons.home_rounded, color: Color(0xFF1E60F2)),
+                      label: Text(S.t('new_scan'), style: const TextStyle(color: Color(0xFF1E60F2), fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           if (_adBusy)
